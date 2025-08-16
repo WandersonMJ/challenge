@@ -1,0 +1,83 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  name          String
+  email         String   @unique
+  password_hash String
+  created_at    DateTime @default(now())
+
+  @@map("users")
+}
+
+model Pet {
+  id             String   @id @default(uuid())
+  name           String
+  description    String?
+  age            String
+  size           String
+  energy_level   String
+  idepence_level String
+  enviroment     String
+  created_at     DateTime @default(now())
+
+  photos       Photo[]
+  requirements Requirement[]
+
+  Org    Org    @relation(fields: [org_id], references: [id])
+  org_id String
+
+  @@map("pets")
+}
+
+model Photo {
+  id  String @id @default(uuid())
+  url String
+
+  Pet    Pet    @relation(fields: [pet_id], references: [id])
+  pet_id String
+
+  @@map("Photos")
+}
+
+model Requirement {
+  id          String @id @default(uuid())
+  description String
+
+  Pet    Pet    @relation(fields: [pet_id], references: [id])
+  pet_id String
+
+  @@map("Requirements")
+}
+
+model Org {
+  id               String @id @default(uuid())
+  name             String
+  responsible_name String
+  city             String
+  state            String
+  address          String
+  CEP              String
+  whatsapp         String
+  email            String @unique
+  password_hash    String
+
+  created_at DateTime @default(now())
+
+  pets Pet[]
+
+  @@map("Organizations")
+}
